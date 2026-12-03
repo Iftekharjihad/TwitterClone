@@ -10,12 +10,21 @@ namespace TwitterClone.Application.Services
     {
         private readonly ITweetRepository _tweetRepository;
         private readonly IUserRepository _userRepository;
+        private readonly ILikeRepository _likeRepository;
+        private readonly IBookmarkRepository _bookmarkRepository;
+        private readonly IRetweetRepository _retweetRepository;
         public TweetService(
             ITweetRepository tweetRepository,
-            IUserRepository userRepository)
+            IUserRepository userRepository,
+            ILikeRepository likeRepository,
+            IBookmarkRepository bookmarkRepository,
+            IRetweetRepository retweetRepository)
         {
             _tweetRepository = tweetRepository;
             _userRepository = userRepository;
+            _likeRepository = likeRepository;
+            _bookmarkRepository = bookmarkRepository;
+            _retweetRepository = retweetRepository;
         }
         public TweetDto? CreateTweet(CreateTweetDto createTweetDto)
         {
@@ -32,28 +41,11 @@ namespace TwitterClone.Application.Services
                 new Tweet(user.Id, createTweetDto.Content.Trim()));
             return createdTweet.ToDto();
         }
-
-        private static bool IsValidContent(string content)
-        {
-            return !string.IsNullOrWhiteSpace(content) && content.Length <= Tweet.MaxContentLength;
-        }
-
-        public bool DeleteTweet(Guid id)
-        {
-            var tweet = _tweetRepository.GetTweetById(id);
-            if (tweet == null)
-            {
-                return false;
-            }
-            return _tweetRepository.DeleteTweet(tweet);
-        }
-
         public TweetDto? GetTweetById(Guid id)
         {
             var tweet = _tweetRepository.GetTweetById(id);
             return tweet?.ToDto();
         }
-
         public List<TweetDto> GetTweets(Guid? userId)
         {
             var tweets = userId.HasValue
@@ -66,7 +58,6 @@ namespace TwitterClone.Application.Services
                 .Select(t => t.ToDto())
                 .ToList();
         }
-
         public TweetDto? UpdateTweet(Guid id, UpdateTweetDto updateTweetDto)
         {
             if (!IsValidContent(updateTweetDto.Content))
@@ -83,6 +74,25 @@ namespace TwitterClone.Application.Services
 
             _tweetRepository.UpdateTweet(tweet);
             return tweet.ToDto();
+        }
+        public bool DeleteTweet(Guid id)
+        {
+            var tweet = _tweetRepository.GetTweetById(id);
+            if (tweet == null)
+            {
+                return false;
+            }
+            _likeRepository.DeleteLikesByTweetId(id);
+            _bookmarkRepository.DeleteBookmarksByTweetId(id);
+            _retweetRepository.DeleteRetweetsByTweetId(id);
+
+            return _tweetRepository.DeleteTweet(tweet);
+        }
+
+        private static bool IsValidContent(string content)
+        {
+            return !string.IsNullOrWhiteSpace(content) && content.Length <=
+                Tweet.MaxContentLength;
         }
     }
 }

@@ -10,6 +10,12 @@ namespace TwitterClone.Application
         {
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<ITweetService, TweetService>();
+            services.AddScoped<IRetweetService, RetweetService>();
+            services.AddScoped<ILikeService, LikeService>();
+            services.AddScoped<IBookmarkService, BookmarkService>();
+            services.AddScoped<IMessageService, MessageService>();
+            services.AddScoped<INotificationService, NotificationService>();
+            services.AddScoped<IFollowService, FollowService>();
 
             return services;
         }

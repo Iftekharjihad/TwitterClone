@@ -1,57 +1,65 @@
-﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
+using TwitterClone.Application.Dtos;
+using TwitterClone.Application.Interfaces;
 
 namespace TwitterClone.Api.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]
     public class BookmarksController : ControllerBase
     {
-        // /api/bookmarks
+        private readonly IBookmarkService _bookmarkService;
+
+        public BookmarksController(
+            IBookmarkService bookmarkService)
+        {
+            _bookmarkService = bookmarkService;
+        }
         [HttpGet]
-        public IActionResult GetBookmarks()
+        [ProducesResponseType(typeof(List<BookmarkDto>),StatusCodes.Status200OK)]
+        public IActionResult GetBookmarks([FromQuery] Guid? userId)
         {
-            return Ok(new
-            {
-                Bookmarks = new[]
-                {
-                    new { BookmarkId = Guid.NewGuid(), TweetId = Guid.NewGuid(), UserId = Guid.NewGuid() },
-                    new { BookmarkId = Guid.NewGuid(), TweetId = Guid.NewGuid(), UserId = Guid.NewGuid() },
-                }
-            });
+            return Ok(_bookmarkService.GetBookmarks(userId));
         }
-        // /api/bookmarks
+        // GET /api/bookmarks/{id}
+        [HttpGet("{id}")]
+        [ProducesResponseType(typeof(BookmarkDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public IActionResult GetBookmarkById([FromRoute]Guid id)
+        {
+            var bookmark = _bookmarkService.GetBookmarkById(id);
+            if (bookmark == null)
+            {
+                return NotFound();
+            }
+            return Ok(bookmark);
+        }
+        // POST /api/bookmarks
         [HttpPost]
-        public IActionResult CreateBookmark()
+        [ProducesResponseType(typeof(BookmarkDto), StatusCodes.Status201Created)]
+        public IActionResult CreateBookmark([FromBody] CreateBookmarkDto 
+            createBookmarkDto)
         {
-            return Ok(new
+            var createdBookmark = _bookmarkService.CreateBookmark(createBookmarkDto);
+            if (createdBookmark == null)
             {
-                BookmarkId = Guid.NewGuid(),
-                TweetId = Guid.NewGuid(),
-                UserId = Guid.NewGuid(),
-            });
+                return BadRequest("The user or the tweet does not exist");
+            }
+            return CreatedAtAction(nameof(GetBookmarkById), new { id = 
+                createdBookmark.Id }, createdBookmark);
         }
-        // /api/bookmarks/{id}
-        [HttpPut("{id}")]
-        public IActionResult UpdateBookmark([FromRoute] Guid id)
-        {
-            return Ok(new
-            {
-                BookmarkId = id,
-                TweetId = Guid.NewGuid(),
-                UserId = Guid.NewGuid(),
-            });
-        }
-        // /api/bookmarks/{id}
+        // DELETE /api/bookmarks/{id}
         [HttpDelete("{id}")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
         public IActionResult DeleteBookmark([FromRoute] Guid id)
         {
-            return Ok(new
+            var isDeleted = _bookmarkService.DeleteBookmark(id);
+            if (isDeleted == false)
             {
-                BookmarkId = id,
-                IsDeleted = true
-            });
+                return NotFound();
+            }
+            return NoContent();
         }
     }
 }
