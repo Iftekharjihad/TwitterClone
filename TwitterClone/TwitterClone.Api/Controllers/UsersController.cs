@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
-using TwitterClone.Api.Data;
 using TwitterClone.Application.Dtos;
 using TwitterClone.Application.Interfaces;
 using TwitterClone.Domain.Entities;
