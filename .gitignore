@@ -431,6 +431,5 @@ FodyWeavers.xsd
 # Connection strings / secrets
 appsettings.json
 appsettings.*.json
-!appsettings.Example.json
 secrets.json
 *.pfx
