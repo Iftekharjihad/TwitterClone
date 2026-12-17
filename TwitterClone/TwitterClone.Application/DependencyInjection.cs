@@ -17,6 +17,8 @@ namespace TwitterClone.Application
             services.AddScoped<INotificationService, NotificationService>();
             services.AddScoped<IFollowService, FollowService>();
 
+            services.AddScoped<IAuthService, AuthService>();
+
             return services;
         }
     }
