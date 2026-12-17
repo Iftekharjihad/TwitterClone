@@ -16,6 +16,8 @@ namespace TwitterClone.Application.Services
         private readonly INotificationRepository _notificationRepository;
         private readonly IFollowRepository _followRepository;
         private readonly IRetweetRepository _retweetRepository;
+        private readonly IPasswordHasher _passwordHasher;
+
         public UserService(
             IUserRepository userRepository,
             ITweetRepository tweetRepository,
@@ -25,7 +27,8 @@ namespace TwitterClone.Application.Services
             IMessageRepository messageRepository,
             INotificationRepository notificationRepository,
             IFollowRepository followRepository,
-            IRetweetRepository retweetRepository)
+            IRetweetRepository retweetRepository,
+            IPasswordHasher passwordHasher)
         {
             _userRepository = userRepository;
             _tweetRepository = tweetRepository;
@@ -36,6 +39,7 @@ namespace TwitterClone.Application.Services
             _notificationRepository = notificationRepository;
             _followRepository = followRepository;
             _retweetRepository = retweetRepository;
+            _passwordHasher = passwordHasher;
         }
         public UserDto? CreateUser(CreateUserDto createUserDto)
         {
@@ -54,7 +58,8 @@ namespace TwitterClone.Application.Services
             {
                 FirstName = createUserDto.FirstName.Trim(),
                 LastName = createUserDto.LastName.Trim(),
-                Email = createUserDto.Email.Trim()
+                Email = createUserDto.Email.Trim(),
+                PasswordHash = _passwordHasher.Hash(createUserDto.ToDto(), createUserDto.Password),
             });
             return createdUser.ToDto();
         }
