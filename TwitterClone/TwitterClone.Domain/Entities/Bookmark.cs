@@ -19,6 +19,8 @@
             get { return _tweetId; }
             set { _tweetId = value; }
         }
+        public User? User { get; set; }
+        public Tweet? Tweet { get; set; }
         public override string DescribeRecord()
         {
             var baseRecord = base.DescribeRecord();

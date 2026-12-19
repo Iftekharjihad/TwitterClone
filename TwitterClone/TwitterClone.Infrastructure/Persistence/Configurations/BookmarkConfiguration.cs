@@ -13,22 +13,22 @@ namespace TwitterClone.Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<Bookmark> builder)
         {
+            builder.ToTable("Bookmarks");
             builder.HasKey(b => b.Id);
 
             builder.Property(b => b.UserId).IsRequired();
-
             builder.Property(b => b.TweetId).IsRequired();
 
 
-            builder.HasOne<User>()
+            builder.HasOne(b => b.User)
                 .WithMany()
                 .HasForeignKey(b => b.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .IsRequired();
 
-            builder.HasOne<Tweet>()
+            builder.HasOne(b => b.Tweet)
                 .WithMany()
                 .HasForeignKey(b => b.TweetId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .IsRequired();
 
             builder.HasIndex(b => new { b.UserId, b.TweetId })
                 .IsUnique();

@@ -8,6 +8,7 @@ namespace TwitterClone.Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<Tweet> builder)
         {
+            builder.ToTable("tweets");
             builder.HasKey(t => t.Id);
 
             builder.Property(t => t.UserId).IsRequired();
@@ -16,10 +17,10 @@ namespace TwitterClone.Infrastructure.Persistence.Configurations
                 .HasMaxLength(Tweet.MaxContentLength)
                 .IsRequired();
 
-            builder.HasOne<User>()
+            builder.HasOne(t => t.User)
                 .WithMany()
                 .HasForeignKey(t => t.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .IsRequired();
         }
     }
 }

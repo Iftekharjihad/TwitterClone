@@ -8,32 +8,31 @@ namespace TwitterClone.Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<Follow> builder)
         {
+            builder.ToTable("Follows");
             builder.HasKey(f => f.Id);
 
             builder.Property(f => f.FollowerId).IsRequired();
-
             builder.Property(f => f.FollowingId).IsRequired();
 
             // The follower is a user.
-            builder.HasOne<User>()
+            builder.HasOne(f => f.Follower)
                 .WithMany()
                 .HasForeignKey(f => f.FollowerId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Restrict);
 
             // The user being followed.
-            builder.HasOne<User>()
+            builder.HasOne(f => f.Following)
                 .WithMany()
                 .HasForeignKey(f => f.FollowingId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .IsRequired()
+                .OnDelete(DeleteBehavior.Restrict);
 
             // a user can follow another user only once.
             builder.HasIndex(f => new { f.FollowerId, f.FollowingId })
                 .IsUnique();
 
-            // Prevent a user from following themselves.
-            builder.ToTable(t => t.HasCheckConstraint(
-                "CK_Follows_NoSelfFollow",
-                "\"FollowerId\" <> \"FollowingId\""));
+         
         }
     }
 }
