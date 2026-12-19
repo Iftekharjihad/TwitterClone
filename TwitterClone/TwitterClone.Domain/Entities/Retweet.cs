@@ -11,20 +11,27 @@ namespace TwitterClone.Domain.Entities
         {
             
         }
-        public Guid UserId
-        {
+        public User? User { get; private set; }
+        public Tweet? Tweet { get; private set; }
+        public Guid UserId { 
             get { return _userId; }
             set { _userId = value; }
         }
-        public Guid TweetId
-        {
+        
+        public Guid TweetId { 
             get { return _tweetId; }
             set { _tweetId = value; }
         }
-        public string Comment
-        {
+        public string Comment { 
             get { return _comment; }
             set { _comment = value; }
+        }
+        public Retweet(Guid userId, Guid tweetId, string comment = "") : base(Guid.NewGuid())
+        {
+            _userId = userId;
+            _tweetId = tweetId;
+            _comment = comment;
+
         }
         public override string DescribeRecord()
         {

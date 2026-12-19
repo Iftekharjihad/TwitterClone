@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using TwitterClone.Application.Dtos;
 using TwitterClone.Application.Interfaces;
 
@@ -7,7 +8,7 @@ namespace TwitterClone.Api.Controllers
     // api/users
     [Route("api/[controller]")]
     [ApiController]
-    // [Authorize]
+    [Authorize]
     public class AuthController : ControllerBase
     {
         private readonly IAuthService _authService;
@@ -18,6 +19,7 @@ namespace TwitterClone.Api.Controllers
             _authService = authService;
         }
         [HttpPost()]
+        [AllowAnonymous]
         public IActionResult Login([FromBody] LoginDto loginDto)
         {
             var authResponse = _authService.Login(loginDto);

@@ -21,6 +21,15 @@ namespace TwitterClone.Infrastructure.Persistence
         {
             base.OnModelCreating(modelBuilder);
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(TwitterCloneDbContext).Assembly);
+
+            // Notification inheritance
+            modelBuilder.Entity<Notification>()
+                .HasDiscriminator(n => n.Type)
+                .HasValue<CommentNotification>("Comment")
+                .HasValue<FriendRequestNotification>("FriendRequest")
+                .HasValue<LikeNotification>("Like")
+                .HasValue<MentionNotification>("Mention")
+                .HasValue<SystemNotification>("System");
         }
     }
 }

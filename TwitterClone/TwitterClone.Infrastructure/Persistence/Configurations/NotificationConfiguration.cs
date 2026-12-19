@@ -13,6 +13,7 @@ namespace TwitterClone.Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<Notification> builder)
         {
+            builder.ToTable("Notifications");
             builder.HasKey(n => n.Id);
 
             builder.Property(n => n.UserId).IsRequired();
@@ -25,18 +26,12 @@ namespace TwitterClone.Infrastructure.Persistence.Configurations
                 .IsRequired()
                 .HasDefaultValue(false);
 
-            // The message is protected, so configure its backing field.
-            builder.Property<string>("_message")
-                .HasField("_message")
-                .HasColumnName("Message")
-                .HasMaxLength(2000)
-                .IsRequired();
 
             // A user can have many notifications.
-            builder.HasOne<User>()
+            builder.HasOne(n => n.User)
                 .WithMany()
                 .HasForeignKey(n => n.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .IsRequired();
 
             // Supports filtering notifications by user and read status.
             builder.HasIndex(n => new { n.UserId, n.IsRead });

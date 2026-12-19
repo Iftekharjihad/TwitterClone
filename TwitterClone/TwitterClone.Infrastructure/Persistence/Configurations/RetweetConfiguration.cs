@@ -8,10 +8,10 @@ namespace TwitterClone.Infrastructure.Persistence.Configurations
     {
         public void Configure(EntityTypeBuilder<Retweet> builder)
         {
+            builder.ToTable("retweets");
             builder.HasKey(r => r.Id);
 
             builder.Property(r => r.UserId).IsRequired();
-
             builder.Property(r => r.TweetId).IsRequired();
 
             builder.Property(r => r.Comment)
@@ -19,16 +19,16 @@ namespace TwitterClone.Infrastructure.Persistence.Configurations
                 .IsRequired();
 
             // The User who retweeted.
-            builder.HasOne<User>()
+            builder.HasOne(r => r.User)
                 .WithMany()
                 .HasForeignKey(r => r.UserId)
-                .OnDelete(DeleteBehavior.Cascade);
-            
+                .IsRequired();
+
             // The Original tweet being retweeted.
-            builder.HasOne<Tweet>()
+            builder.HasOne(r => r.Tweet)
                 .WithMany()
                 .HasForeignKey(r => r.TweetId)
-                .OnDelete(DeleteBehavior.Cascade);
+                .IsRequired();
 
             // Prevent duplicate retweets by the same user.
             builder.HasIndex(r => new {r.UserId, r.TweetId}).IsUnique();

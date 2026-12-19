@@ -12,6 +12,8 @@ namespace TwitterClone.Domain.Entities
         private string _content;
         public static int MaxContentLength = 200;
 
+        private Tweet() : base(Guid.Empty) { }
+
         public Tweet(string content) : base(Guid.NewGuid())
         {
             _content = content;
@@ -31,6 +33,7 @@ namespace TwitterClone.Domain.Entities
             get { return _content; }
             set { _content = value; }
         }
+        public User? User { get; set; }
         public void AddContent(string content)
         {
             _content = content;
@@ -40,6 +43,7 @@ namespace TwitterClone.Domain.Entities
             _userId = userId;
             _content = content;
         }
+
         public override string DescribeRecord()
         {
             var baseRecord = base.DescribeRecord();
